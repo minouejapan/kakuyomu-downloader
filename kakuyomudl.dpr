@@ -1,6 +1,8 @@
 ﻿(*
   カクヨム小説ダウンローダー[kakuyomudl]
 
+  4.94 2026/08/24 完結で1話しかない作品を【短編】とするようにした
+                  合わせて短編で話タイトルがない場合は作品タイトルを適用するようにした
   4.93 2026/04/11 &#x??;エンコードされた文字コードポイントのデコード方法を修正した
   4.92 2026/04/09 ログファイルの見出しをna6dlと同じ書式に統一した
                   本文の<br />を改行コードに変えていたが、カクヨムページでは無視されているようなので
@@ -174,7 +176,8 @@ var
   LogFile: TStringList;
   TextLine,
   Chapter, URL, Path, FileName,
-  NvStat, StartPage: string;
+  NvStat, StartPage,
+  StEpTitle: string; // 短編の話タイトル
   hWnd: THandle;
   CDS: TCopyDataStruct;
   StartN: integer;
@@ -371,7 +374,7 @@ begin
         UTF8Insert('$', cd, 1); // 先頭に16進数接頭文字$を追加する
         try
           w := StrToInt(cd);
-          wch := Char(w);
+          wch := WideChar(w);
         except
           wch := '？';
         end;
@@ -496,7 +499,15 @@ begin
       subt := UTF8Copy(Page, 1, ep - 1);
       subt := TrimSpace(subt);
       subt := Restore2RealChar(subt);
-      UTF8Delete(Page, 1, UTF8Length(SEPISE) + ep);
+      // 話タイトルがない場合の処理
+      if subt = '' then
+      begin
+        if NvStat = '【短編】' then
+          subt :=  StEpTitle  // 短編であれば作品タイトル名を話タイトルとして使用する
+        else
+          subt := '　';       // 話タイトルがなければNaro2mobiが誤作動しないように全角空白を入れる
+			end;
+			UTF8Delete(Page, 1, UTF8Length(SEPISE) + ep);
       r := TRegExpr.Create;
       try
         r.InputString := Page;
@@ -626,6 +637,11 @@ begin
         // タイトル名からファイル名に使用できない文字を除去する
         title := Restore2Realchar(ss);
         fname := title;
+        // 短編の場合は話タイトルをセットする
+        if NvStat = '【短編】' then
+          StEpTitle := title
+        else
+          StEpTitle := ' ';
         // タイトル名に"完結"が含まれていなければ先頭に小説の連載状況を追加する
         if UTF8Pos('完結', title) = 0 then
         begin
@@ -755,7 +771,13 @@ begin
   if UTF8Pos('">連載中<!-- --> 全<!-- -->', MainPage) > 1 then
     Result := '【連載中】'
   else if UTF8Pos('">完結済<!-- --> 全<!-- -->', MainPage) > 0 then
-    Result := '【完結】';
+  begin
+    // 完結で1話しかなければ短編とみなす
+    if UTF8Pos('">完結済<!-- --> 全<!-- -->1<!-- -->話', MainPage) > 0 then
+      Result := '【短編】'
+    else
+      Result := '【完結】';
+	end;
 end;
 
 var
@@ -766,7 +788,7 @@ begin
   if ParamCount = 0 then
   begin
     Writeln('');
-    Writeln('kakuyomudl ver4.93 2026/4/11 (c) INOUE, masahiro.');
+    Writeln('kakuyomudl ver4.94 2026/8/24 (c) INOUE, masahiro.');
     Writeln('  使用方法');
     Writeln('  kakuyomudl [-sDL開始ページ番号] 小説トップページのURL [保存するファイル名(省略するとタイトル名で保存します)]');
     Exit;
