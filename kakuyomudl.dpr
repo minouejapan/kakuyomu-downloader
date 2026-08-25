@@ -1,6 +1,8 @@
 ﻿(*
   カクヨム小説ダウンローダー[kakuyomudl]
 
+  4.95 2026/08/25 挿絵処理が機能していなかった不具合を修正した
+                  作者名部分にHTMLコメントがあるとそのまま残ってしまう不具合を修正した
   4.94 2026/08/24 完結で1話しかない作品を【短編】とするようにした
                   合わせて短編で話タイトルがない場合は作品タイトルを適用するようにした
   4.93 2026/04/11 &#x??;エンコードされた文字コードポイントのデコード方法を修正した
@@ -392,7 +394,7 @@ end;
 function ChangeImage(Base: string): string;
 begin
   Base := ReplaceRegExpr('<figure id=.*?src="', Base, AO_PIB);
-  Base := ReplaceRegExpr('".*?</figure>', Base, AO_PIE);
+  Base := ReplaceRegExpr('" /></figure>', Base, AO_PIE);
   Base := ReplaceRegExpr('<img id=.*?src="', Base, AO_PIB);
   Base := ReplaceRegExpr('" alt=".*?" />', Base, AO_PIE);
   Result := Base;
@@ -449,8 +451,7 @@ begin
   Result := False;
 
   Page := ChangeAozoraTag(Page);  // 最初に青空文庫のルビタグ文字｜《》を変換する
-
-  //Page := ElimCRLF(Page);
+  Page := ReplaceRegExpr('<!--.*?-->', Page, '');   // HTMLコメント部分を除去する
   // 章(Chapter)＋話(Episode)構成の場合と話(Episode)だけの場合があるため、まずは章があれば処理して次に話を処理する
   sp := UTF8Pos(SCHAPTB, Page);  // 章(Chapter Level-1)をチェック
   if sp > 1 then
@@ -612,6 +613,7 @@ var
   conhdl: THandle;
 begin
   Write('小説情報を取得中 ' + URL + ' ... ');
+  MainPage := ReplaceRegExpr('<!--.*?-->', MainPage, '');   // HTMLコメント部分を除去する
   r := TRegExpr.Create;
   try
     // 必要部分だけを切り取る
