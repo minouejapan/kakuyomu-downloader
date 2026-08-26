@@ -1,6 +1,7 @@
 ﻿(*
   カクヨム小説ダウンローダー[kakuyomudl]
 
+  4.96 2026/08/26 改行の処理がおかしかった不具合を修正した
   4.95 2026/08/25 挿絵処理が機能していなかった不具合を修正した
                   作者名部分にHTMLコメントがあるとそのまま残ってしまう不具合を修正した
   4.94 2026/08/24 完結で1話しかない作品を【短編】とするようにした
@@ -260,11 +261,13 @@ begin
   Result := Base;
 end;
 
-// 本文の改行タグを削除する
+// 本文の改行コードを削除して改行タグを改行コードに変換する
 function ChangeBRK(Base: string): string;
 begin
-  //Result := UTF8StringReplace(Base, '<br />', #13#10, [rfReplaceAll]);
-  Result := UTF8StringReplace(Base, '<br />', '', [rfReplaceAll]);
+  Base := ElimCRLF(Base);
+  Base := UTF8StringReplace(Base, '<br /></p>', #13#10, [rfReplaceAll]);  // 改行だけの行
+  Base := UTF8StringReplace(Base, '<br />', #13#10, [rfReplaceAll]);      // 挿入されている改行
+  Result := UTF8StringReplace(Base, '</p>', #13#10, [rfReplaceAll]);      // 行の終わり
 end;
 
 // 本文の青空文庫ルビ指定に用いられる文字があった場合誤作動しないように青空文庫代替表記に変換する(2022/3/25)
@@ -790,7 +793,7 @@ begin
   if ParamCount = 0 then
   begin
     Writeln('');
-    Writeln('kakuyomudl ver4.94 2026/8/24 (c) INOUE, masahiro.');
+    Writeln('kakuyomudl ver4.95 2026/8/25 (c) INOUE, masahiro.');
     Writeln('  使用方法');
     Writeln('  kakuyomudl [-sDL開始ページ番号] 小説トップページのURL [保存するファイル名(省略するとタイトル名で保存します)]');
     Exit;
