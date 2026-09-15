@@ -1,6 +1,8 @@
 ﻿(*
   カクヨム小説ダウンローダー[kakuyomudl]
 
+  4.97 2026/09/15 本文から半角空白を除去する処理を廃止した
+                  作者名の前に半角空白が入る不具合を修正した
   4.96 2026/08/26 改行の処理がおかしかった不具合を修正した
   4.95 2026/08/25 挿絵処理が機能していなかった不具合を修正した
                   作者名部分にHTMLコメントがあるとそのまま残ってしまう不具合を修正した
@@ -208,7 +210,8 @@ var
 begin
   Result := '';
   Base := ReplaceRegExpr('<.*?>', Base, '');
-  Base := ReplaceRegExpr(' ', Base, '');
+  //Base := ReplaceRegExpr(' ', Base, '');  廃止
+  Base := ReplaceRegExpr('          ', Base, '');   // 各話の最後に入る半角空白10個を削除する
   tmplist := TStringList.Create;
   try
     tmplist.Text := Base;
@@ -347,7 +350,7 @@ begin
   r := TRegExpr.Create;
   try
     // HTMLエスケープ文字(&#xxxx;)
-    r.Expression  := '&#.*?;';
+    r.Expression  := '&#\w{2,6};';
     r.InputString := tmp;
     if r.Exec then
     begin
@@ -686,7 +689,7 @@ begin
             ep := UTF8Pos(SAUTHERE, body);
             if ep > 1 then
             begin
-              author := UTF8Copy(body, 1, ep - 1);
+              author := Trim(UTF8Copy(body, 1, ep - 1));
               UTF8Delete(body, 1, ep + Length(SAUTHERE));
             end;
             // 作者名を保存
