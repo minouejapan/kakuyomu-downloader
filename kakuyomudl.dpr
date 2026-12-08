@@ -656,6 +656,13 @@ begin
         else
           StEpTitle := ' ';
         // 完結作品でタイトル名に"完結"が含まれていなければ先頭に小説の連載状況を追加する
+        // 作品タイトルに進捗状況を付加する
+        if ((NvStat = '【完結】') and (UTF8Pos('完結', title) = 0)) or (NvStat <> '【完結】') then
+        begin
+          title := NvStat + title;
+          fname := NvStat + fname;
+				end;
+{
         if NvStat = '【完結】' then
         begin
           if UTF8Pos('完結', title) = 0 then
@@ -667,6 +674,7 @@ begin
           title := NvStat + title;
           fname := NvStat + fname;
 				end;
+}
 				fname := PathFilter(Restore2RealChar(fname));
         // 引数に保存するファイル名を指定していなかった場合、タイトル名からファイル名を作成する
         if UTF8Length(Filename) = 0 then
