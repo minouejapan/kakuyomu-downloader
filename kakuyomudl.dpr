@@ -1,6 +1,7 @@
 ﻿(*
   カクヨム小説ダウンローダー[kakuyomudl]
 
+  4.99 2026/12/13 本文の改行コードが余分に入る不具合を修正した
   4.98 2026/12/07 作品の進捗状況が完結でなくてもタイトルに完結の文字があると進捗状況を付加していなかった不具合を修正した
   4.97 2026/09/15 本文から半角空白を除去する処理を廃止した
                   作者名の前に半角空白が入る不具合を修正した
@@ -274,7 +275,6 @@ function ChangeBRK(Base: string): string;
 begin
   Base := ElimCRLF(Base);
   Base := UTF8StringReplace(Base, '<br /></p>', #13#10, [rfReplaceAll]);  // 改行だけの行
-  Base := UTF8StringReplace(Base, '<br />', #13#10, [rfReplaceAll]);      // 挿入されている改行
   Result := UTF8StringReplace(Base, '</p>', #13#10, [rfReplaceAll]);      // 行の終わり
 end;
 
@@ -536,7 +536,7 @@ begin
         end;
         if body <> '' then
         begin
-          body := ChangeBRK(body);        // </ br>をCRLFに変換する
+          //body := ChangeBRK(body);        // </ br>をCRLFに変換する
           body := ChangeImage(body);      // 埋め込み画像リンクを変換する
           body := Delete_href(body);      // 本文中のリンクタグを除去する
           body := ChangeRuby(body);       // ルビのタグを変換する
@@ -662,19 +662,6 @@ begin
           title := NvStat + title;
           fname := NvStat + fname;
 				end;
-{
-        if NvStat = '【完結】' then
-        begin
-          if UTF8Pos('完結', title) = 0 then
-          begin
-            title := NvStat + title;
-            fname := NvStat + fname;
-          end;
-				end else begin
-          title := NvStat + title;
-          fname := NvStat + fname;
-				end;
-}
 				fname := PathFilter(Restore2RealChar(fname));
         // 引数に保存するファイル名を指定していなかった場合、タイトル名からファイル名を作成する
         if UTF8Length(Filename) = 0 then
@@ -815,7 +802,7 @@ begin
   if ParamCount = 0 then
   begin
     Writeln('');
-    Writeln('kakuyomudl ver4.98 2026/12/7 (c) INOUE, masahiro.');
+    Writeln('kakuyomudl ver4.99 2026/12/13 (c) INOUE, masahiro.');
     Writeln('  使用方法');
     Writeln('  kakuyomudl [-sDL開始ページ番号] 小説トップページのURL [保存するファイル名(省略するとタイトル名で保存します)]');
     Exit;
